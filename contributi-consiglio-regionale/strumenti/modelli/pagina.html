@@ -95,7 +95,7 @@
     });
     const ben = c.a["2026"] ? c.a["2026"][0] : 0;
     return `<p><b>${F.esc(c.n)}</b> (provincia di ${PROV_NOME[c.p]}, ${F.num(c.pop)} abitanti): ${anni.join("; ")}.</p>
-      <p class="cc-azioni"><a href="#comuni-${c.c}">Apri la scheda del Comune</a>${ben ? ` <a href="#beneficiari-${c.c}">${ben === 1 ? "Vedi il beneficiario 2026" : "Vedi i " + ben + " beneficiari 2026"}</a>` : ""}</p>`;
+      <p class="cc-azioni"><a href="#comuni-${c.c}">Apri la scheda del Comune</a>${ben ? ` <a href="#beneficiari-${c.c}">${ben === 1 ? "Vedi il beneficiario 2026" : "Vedi " + artPlur(ben) + ben + " beneficiari 2026"}</a>` : ""}</p>`;
   }
   function cerca(definitiva) {
     const q = document.getElementById("cc-input").value.trim();

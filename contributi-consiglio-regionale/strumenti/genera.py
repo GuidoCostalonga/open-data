@@ -2,7 +2,7 @@
 """Genera le due dashboard sui contributi del Consiglio regionale FVG.
 
 Legge:
-  dati/CONTRIBUTO_CONSIGLIO_REGIONALE_2026_2025_2024_05112026.xlsx
+  dati/CONTRIBUTO_CONSIGLIO_REGIONALE_2026_2025_2024_15122026.xlsx (elenco al 15 dicembre 2026)
   dati/comuni_fvg_semplificati.geojson   (confini comunali, openpolis, semplificati)
   dati/popolazione_istat_1gen2025_fvg.csv (ISTAT, popolazione al 1 gennaio 2025)
   dati/province_fvg_semplificate.geojson  (contorni delle province, ottenuti dai confini comunali)
@@ -25,7 +25,9 @@ import openpyxl
 BASE = Path(__file__).resolve().parent.parent
 DATI = BASE / "dati"
 MODELLI = Path(__file__).resolve().parent / "modelli"
-XLSX = DATI / "CONTRIBUTO_CONSIGLIO_REGIONALE_2026_2025_2024_05112026.xlsx"
+NOME_XLSX = "CONTRIBUTO_CONSIGLIO_REGIONALE_2026_2025_2024_15122026.xlsx"
+DATA_ELENCO = "15 dicembre 2026"  # data dell'elenco dei beneficiari indicata nel file
+XLSX = DATI / NOME_XLSX
 ANNI = (2026, 2025, 2024)  # ordine delle colonne nel Foglio1
 OFFSET = {2026: 0, 2025: 5, 2024: 10}
 
@@ -228,6 +230,17 @@ def main():
             sys.exit(f"Incoerenza 2026 per {c}: {rif} contro {(n, e)}")
     print("beneficiari 2026 coerenti con il riepilogo per Comune")
 
+    # beneficiari dell'elenco precedente non più presenti (foglio facoltativo)
+    tolti = []
+    if "Foglio2" in wb.sheetnames:
+        for r in wb["Foglio2"].iter_rows(min_row=3, values_only=True):
+            if not r or not isinstance(r[0], (int, float)) or not isinstance(r[10], (int, float)):
+                continue
+            tolti.append({"n": int(r[0]), "d": str(r[5]).strip(), "t": str(r[7] or "").strip(),
+                          "dn": str(r[8]).strip(), "dd": iso(r[9]), "e": round(float(r[10]), 2),
+                          "cm": str(r[11]).strip(), "pv": r[12]})
+        print(f"non più in elenco: {len(tolti)} righe, {sum(x['e'] for x in tolti):,.2f}")
+
     geo = {c: v["g"] for c, v in comuni.items()}
     gp = json.loads((DATI / "province_fvg_semplificate.geojson").read_text(encoding="utf-8"))
     province = {}
@@ -236,14 +249,15 @@ def main():
         polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
         province[f["properties"]["prov_acr"]] = [[[[round(x, 4), round(y, 4)] for x, y in r] for r in poly] for poly in polys]
     meta = {
-        "fonte": "Consiglio regionale del Friuli Venezia Giulia, contributi: file CONTRIBUTO_CONSIGLIO_REGIONALE_2026_2025_2024_05112026.xlsx (estrazione del 5 novembre 2026)",
+        "fonte": f"Consiglio regionale del Friuli Venezia Giulia, contributi: file {NOME_XLSX} (elenco dei beneficiari al {DATA_ELENCO})",
         "pop": "ISTAT, popolazione residente al 1° gennaio 2025 (demo.istat.it)",
-        "fonte_breve": "Fonte: Consiglio regionale del Friuli Venezia Giulia, estrazione del 5 novembre 2026; popolazione ISTAT (Istituto nazionale di statistica) al 1° gennaio 2025.",
+        "fonte_breve": f"Fonte: Consiglio regionale del Friuli Venezia Giulia, elenco al {DATA_ELENCO}; popolazione ISTAT (Istituto nazionale di statistica) al 1° gennaio 2025.",
+        "data_elenco": DATA_ELENCO,
         "confini": "Confini comunali: openpolis, geojson-italy (dati ISTAT), semplificati",
         "totali": totali_foglio,
         "generato": datetime.now().strftime("%d/%m/%Y"),
     }
-    dati = {"meta": meta, "comuni": list(per_comune.values()), "fuori": fuori, "ben": ben, "geo": geo, "prov": province}
+    dati = {"meta": meta, "comuni": list(per_comune.values()), "fuori": fuori, "ben": ben, "tolti": tolti, "geo": geo, "prov": province}
 
     def parti(nome):
         v = (MODELLI / nome).read_text(encoding="utf-8")

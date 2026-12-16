@@ -149,6 +149,11 @@
       </div>
       <div class="tab-box"><table class="dati" id="b-tab"><thead></thead><tbody></tbody></table></div>
       <div class="pagine" id="b-pagine"></div>
+      <details class="tolti" id="b-tolti" hidden>
+        <summary id="b-tolti-tit">Non più in elenco</summary>
+        <p class="piccolo" id="b-tolti-nota"></p>
+        <div class="tab-box tab-corta"><table class="dati"><thead><tr><th scope="col" class="n">N.</th><th scope="col">Beneficiario</th><th scope="col">Iniziativa</th><th scope="col">Comune</th><th scope="col">Prov.</th><th scope="col" class="n">Decreto</th><th scope="col" class="n">Data decreto</th><th scope="col" class="n">Importo</th></tr></thead><tbody id="b-tolti-righe"></tbody></table></div>
+      </details>
     </section>
   </main>
 </div>
@@ -404,6 +409,14 @@
 
   const m = D.meta;
   const strani = B.filter((b) => !b.cfok);
+  // beneficiari presenti nell'elenco precedente ma non in quello attuale (dal foglio del file di origine)
+  const T = D.tolti || [];
+  if (T.length) {
+    $("tolti").hidden = false;
+    $("tolti-tit").textContent = `${T.length === 1 ? "1 beneficiario" : T.length + " beneficiari"} dell'elenco precedente non più presenti al ${m.data_elenco} (${F.euro(T.reduce((a, b) => a + b.e, 0), 2)})`;
+    $("tolti-nota").textContent = "Il file di origine li elenca a parte. Non sono compresi nei numeri, nei grafici e nella tabella qui sopra; il file non indica il motivo dell'esclusione.";
+    $("tolti-righe").innerHTML = T.map((b) => `<tr><td class="n">${b.n}</td><td class="den">${F.esc(b.d)}</td><td class="tit">${F.esc(b.t)}</td><td>${F.esc(b.cm)}</td><td>${F.esc(b.pv)}</td><td class="n">${F.esc(b.dn)}</td><td class="n">${F.data(b.dd)}</td><td class="n">${F.euro(b.e, 2)}</td></tr>`).join("");
+  }
   $("piede").innerHTML = `<p><b>Fonte:</b> ${F.esc(m.fonte)}, foglio «beneficiari 2026». ${F.num(B.length)} righe, totale ${F.euro(B.reduce((a, b) => a + b.e, 0), 2)}: coincide al centesimo con il riepilogo per Comune dello stesso file.</p>
     <p>La colonna «N.» riporta la numerazione originale del file, che non è continua. Il Comune è quello della sede del beneficiario. ${strani.length ? `Codici fiscali non regolari nel file di origine: ${strani.map((b) => `N. ${b.n} (${F.esc(b.d)})`).join(", ")}, segnalati come <span class="verificare">DA VERIFICARE</span>.` : ""}</p>
     <p><b>Popolazione:</b> ${F.esc(m.pop)}. <b>Mappa:</b> ${F.esc(m.confini)}. Dashboard generata il ${m.generato}.</p>`;
