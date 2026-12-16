@@ -5,7 +5,7 @@ Un solo file, `index.html`, che si apre con un doppio clic e funziona anche senz
 | Sezione | Indirizzo | Contenuto |
 |---|---|---|
 | Comuni 2024 · 2026 | `index.html#comuni` | Contributi per Comune 2024, 2025 e 2026: mappa, filtri, confronti fra anni, classifiche, tabella completa |
-| Beneficiari 2026 | `index.html#beneficiari` | I 578 contributi 2026 uno per uno: beneficiario, codice fiscale, iniziativa, decreto, date, importo |
+| Beneficiari 2026 | `index.html#beneficiari` | I 686 contributi 2026 uno per uno: beneficiario, codice fiscale, iniziativa, decreto, date, importo |
 
 ## In cima alla pagina
 
@@ -35,14 +35,16 @@ Un solo file, `index.html`, che si apre con un doppio clic e funziona anche senz
 
 | Dato | Fonte |
 |---|---|
-| Contributi | `dati/CONTRIBUTO_CONSIGLIO_REGIONALE_2026_2025_2024_05112026.xlsx` (Consiglio regionale FVG, estrazione del 5 novembre 2026) |
+| Contributi | `dati/CONTRIBUTO_CONSIGLIO_REGIONALE_2026_2025_2024_15122026.xlsx` (Consiglio regionale FVG, elenco dei beneficiari al 15 dicembre 2026) |
 | Popolazione | ISTAT (Istituto nazionale di statistica), popolazione residente al 1° gennaio 2025, `dati/popolazione_istat_1gen2025_fvg.csv` |
 | Confini | openpolis, geojson-italy (su dati ISTAT), semplificati con mapshaper: `dati/comuni_fvg_semplificati.geojson`, `dati/province_fvg_semplificate.geojson` |
 
 Il generatore controlla ogni volta che:
 
-- la somma per Comune coincida con il totale di ciascun anno (2024: 1.389.940,98 €; 2025: 2.112.522,53 €; 2026: 3.294.948,61 €);
-- i 578 beneficiari 2026 sommino 3.294.948,61 € e coincidano, Comune per Comune, con il riepilogo del 2026.
+- la somma per Comune coincida con il totale di ciascun anno (2024: 1.389.940,98 €; 2025: 2.112.522,53 €; 2026: 3.876.503,44 €);
+- i 686 beneficiari 2026 sommino 3.876.503,44 € e coincidano, Comune per Comune, con il riepilogo del 2026.
+
+Il file del 15 dicembre 2026 elenca a parte (Foglio2) 7 beneficiari dell'elenco precedente non più presenti, per 44.256,00 €: la sezione Beneficiari li mostra in fondo alla tabella, fuori dai conteggi. Il file non indica il motivo.
 
 Note sui dati:
 
@@ -54,7 +56,7 @@ Note sui dati:
 
 ## Aggiornare le dashboard
 
-Sostituire il file Excel in `dati/` (stessa struttura dei fogli «Foglio1» e «beneficiari 2026»), aggiornare il nome del file in `strumenti/genera.py` se cambia, poi dalla cartella `contributi-consiglio-regionale`:
+Sostituire il file Excel in `dati/` (stessa struttura dei fogli «Foglio1» e «beneficiari 2026»), aggiornare in cima a `strumenti/genera.py` il nome del file (`NOME_XLSX`) e la data dell'elenco (`DATA_ELENCO`), poi dalla cartella `contributi-consiglio-regionale`:
 
 ```bash
 python3 strumenti/genera.py
