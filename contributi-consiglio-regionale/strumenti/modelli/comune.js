@@ -401,3 +401,11 @@ function copiaCollegamento(hash, esito) {
     navigator.clipboard.writeText(url).then(() => { if (esito) esito.textContent = "Collegamento copiato: incollalo dove vuoi."; }, mostra);
   } catch (e) { mostra(); }
 }
+
+/* articoli davanti alle cifre: «l'83%», «gli 8 beneficiari», «l'11%», altrimenti «il» / «i» */
+function suonoVocale(v) {
+  const s = String(Math.floor(Math.abs(v)));
+  return s[0] === "8" || s === "1" || s === "11" || (s.length % 3 === 2 && s.startsWith("11"));
+}
+const artSing = (v) => (suonoVocale(v) ? "l'" : "il ");
+const artPlur = (v) => (suonoVocale(v) ? "gli " : "i ");

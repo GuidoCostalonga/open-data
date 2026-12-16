@@ -295,7 +295,7 @@
     if (prec) {
       const ep = vis.reduce((a, c) => a + val(c, prec)[1], 0), np = vis.reduce((a, c) => a + val(c, prec)[0], 0);
       const ve = ep ? ((e - ep) / ep) * 100 : null, vn = np ? ((n - np) / np) * 100 : null;
-      if (ve != null) confr = ` <span class="${ve >= 0 ? "su" : "giu"}">${ve >= 0 ? "Sono il " + F.pct(ve, 1) + " in più" : "Sono il " + F.pct(-ve, 1) + " in meno"}</span> rispetto al ${prec}${vn != null ? `, con ${vn >= 0 ? F.pct(vn, 1) + " di contributi in più" : F.pct(-vn, 1) + " di contributi in meno"}` : ""}.`;
+      if (ve != null) confr = ` <span class="${ve >= 0 ? "su" : "giu"}">${ve >= 0 ? "Sono " + artSing(ve) + F.pct(ve, 1) + " in più" : "Sono " + artSing(-ve) + F.pct(-ve, 1) + " in meno"}</span> rispetto al ${prec}${vn != null ? `, con ${vn >= 0 ? F.pct(vn, 1) + " di contributi in più" : F.pct(-vn, 1) + " di contributi in meno"}` : ""}.`;
     } else if (per === "tot") {
       const e24 = vis.reduce((a, c) => a + val(c, "2024")[1], 0), e26 = vis.reduce((a, c) => a + val(c, "2026")[1], 0);
       if (e24) confr = ` Dal 2024 al 2026 l'importo annuo è <span class="${e26 >= e24 ? "su" : "giu"}">${e26 >= e24 ? "cresciuto" : "calato"} del ${F.pct(Math.abs(((e26 - e24) / e24) * 100), 1)}</span>.`;
@@ -360,7 +360,7 @@
         <dt>Posizione in regione per ${IND_NOME[S.ind].toLowerCase()}, ${PER_NOME(S.anno)}</dt><dd>${pos && v0 > 0 ? pos + "° su " + fvg.length : "–"}</dd>
       </dl>
       <div class="azioni">
-      ${c.a["2026"] && !c.est ? `<a class="pulsante pieno" href="#beneficiari-${c.c}">${c.a["2026"][0] === 1 ? "Vedi il beneficiario 2026" : "Vedi i " + c.a["2026"][0] + " beneficiari 2026"}</a>` : c.est ? "" : `<p class="vuoto">Nessun contributo nel 2026.</p>`}
+      ${c.a["2026"] && !c.est ? `<a class="pulsante pieno" href="#beneficiari-${c.c}">${c.a["2026"][0] === 1 ? "Vedi il beneficiario 2026" : "Vedi " + artPlur(c.a["2026"][0]) + c.a["2026"][0] + " beneficiari 2026"}</a>` : c.est ? "" : `<p class="vuoto">Nessun contributo nel 2026.</p>`}
       ${c.est ? "" : `<button type="button" class="pulsante" id="c-copia">Copia il collegamento a questo Comune</button>`}
       </div>
       ${c.est ? "" : `<p class="piccolo" id="c-copia-esito" aria-live="polite"></p>`}`;
